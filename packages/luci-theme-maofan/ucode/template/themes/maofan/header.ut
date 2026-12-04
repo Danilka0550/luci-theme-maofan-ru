@@ -72,6 +72,7 @@
 			<button type="button" id="mf-menu-toggle" class="btn" aria-controls="topmenu" aria-expanded="false">菜单</button>
 			<ul class="nav" id="topmenu" style="display:none"></ul>
 			<div id="indicators" class="pull-right"></div>
+			<div class="mf-language-slot"></div>
 			<div class="mf-sidebar-foot">
 				<div id="mf-theme-toggle" class="mf-mode-switch" role="group" aria-label="深浅模式切换">
 					<button type="button" class="mf-mode-btn" data-mode="light" title="浅色模式" aria-label="浅色模式">
