@@ -7,7 +7,7 @@ set -eu
 
 REPO="${MAOFAN_REPO:-Danilka0550/luci-theme-maofan-ru}"
 DEFAULT_VER="1.1.0"
-DEFAULT_REL="r6"
+DEFAULT_REL="r7"
 META_URL="${MAOFAN_META_URL:-}"
 API_URL="https://api.github.com/repos/${REPO}/releases/latest"
 MANIFEST_FILE="/etc/maofan/installed-files.list"
