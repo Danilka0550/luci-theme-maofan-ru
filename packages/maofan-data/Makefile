@@ -18,6 +18,8 @@ endef
 
 define Package/maofan-data/install
 	$(CP) ./root/. $(1)/
+	# rpcd plugins, procd init scripts and helper commands must be executable.
+	chmod 0755 $(1)/usr/libexec/rpcd/maofan $(1)/etc/init.d/maofan-collector $(1)/usr/libexec/maofan-run
 endef
 
 define Package/maofan-data/conffiles
