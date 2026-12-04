@@ -36,7 +36,7 @@
 		translateNode(root || document.body);
 	}
 	function addSelector() {
-		var host = document.querySelector('.mf-sidebar-foot') || document.querySelector('.mf-login-card');
+		var host = document.querySelector('.mf-language-slot') || document.querySelector('.mf-login-card');
 		if (!host || document.getElementById('mf-language-select')) return;
 		var wrap = document.createElement('label');
 		wrap.className = 'mf-language-wrap';
@@ -56,7 +56,7 @@
 			window.location.reload();
 		});
 		wrap.appendChild(select);
-		host.insertBefore(wrap, host.firstChild);
+		host.appendChild(wrap);
 	}
 	function start() {
 		addSelector();
