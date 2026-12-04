@@ -69,7 +69,7 @@ done
         echo "OpenWrt SDK: 25.12.6"
         echo "Target: mediatek/filogic"
         echo "Package architecture: aarch64_cortex-a53 (maofan-stun); all (LuCI/data)"
-        echo "MaoFan package release: 1.1.0-r5"
+        echo "MaoFan package release: 1.1.0-r6"
     } > BUILD-INFO.txt
     zip -q -9 maofan-ru-en-openwrt-25.12.6-mediatek-filogic.zip ./*.apk SHA256SUMS.txt BUILD-INFO.txt
 )
