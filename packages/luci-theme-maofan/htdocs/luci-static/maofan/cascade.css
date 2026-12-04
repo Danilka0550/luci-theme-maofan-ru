@@ -1751,3 +1751,38 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 		max-width: 100%;
 	}
 }
+
+
+/* Top navigation: keep the language selector inline with the header controls.
+ * The default 100% width and top border are intended for the vertical sidebar;
+ * in horizontal mode they force a new row and push the theme settings button away.
+ */
+@media (min-width: 801px) {
+	html[data-nav="top"] .mf-language-slot {
+		flex: 0 0 auto;
+		width: auto;
+		min-width: 0;
+		max-width: 144px;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+	html[data-nav="top"] .mf-language-wrap {
+		width: auto;
+	}
+	html[data-nav="top"] .mf-language-select {
+		width: auto;
+		min-width: 112px;
+		max-width: 144px;
+	}
+	html[data-nav="top"] .mf-sidebar-foot,
+	html[data-nav="top"] .mf-foot-actions {
+		flex: 0 0 auto;
+		min-width: 0;
+	}
+	html[data-nav="top"] #mf-settings-trigger {
+		display: inline-flex;
+		visibility: visible;
+		flex: 0 0 auto;
+	}
+}
