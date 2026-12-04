@@ -15,8 +15,8 @@
 			</span>
 			<ul class="breadcrumb pull-right" id="modemenu" style="display:none"></ul>
 		</footer>
-		<script src="{{ media }}/theme.js?v=1.1.5"></script>
-		<script src="{{ media }}/i18n.js?v=ru4"></script>
+		<script src="{{ media }}/theme.js?v=1.1.6"></script>
+		<script src="{{ media }}/i18n.js?v=ru5"></script>
 		<script>L.require('menu-maofan')</script>
 		{% endif %}
 	</body>
