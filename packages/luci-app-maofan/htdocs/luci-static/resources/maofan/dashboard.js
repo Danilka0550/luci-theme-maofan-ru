@@ -98,6 +98,49 @@ function cardHeader(iconName, title, iconCls, extra) {
 	return head;
 }
 
+function getDashboardLanguage() {
+	try {
+		return localStorage.getItem('maofan-language') === 'en' ? 'en' : 'ru';
+	} catch (e) {
+		return 'ru';
+	}
+}
+
+function russianPlural(n, one, few, many) {
+	var v = Math.abs(n) % 100;
+	var last = v % 10;
+	if (v > 10 && v < 20)
+		return many;
+	if (last > 1 && last < 5)
+		return few;
+	if (last === 1)
+		return one;
+	return many;
+}
+
+function formatDeviceCount(count, kind) {
+	count = Math.max(0, Number(count) || 0);
+	var lang = getDashboardLanguage();
+	if (lang === 'en') {
+		if (kind === 'online')
+			return count + (count === 1 ? ' device online' : ' devices online');
+		if (kind === 'client')
+			return count + (count === 1 ? ' client' : ' clients');
+		return count + (count === 1 ? ' device' : ' devices');
+	}
+	if (kind === 'online')
+		return count + ' ' + russianPlural(count, 'устройство в сети', 'устройства в сети', 'устройств в сети');
+	if (kind === 'client')
+		return count + ' ' + russianPlural(count, 'клиент', 'клиента', 'клиентов');
+	return count + ' ' + russianPlural(count, 'устройство', 'устройства', 'устройств');
+}
+
+function formatShowAllDevices(count, isOffline) {
+	if (getDashboardLanguage() === 'en')
+		return 'Show all ' + (isOffline ? 'offline' : 'online') + ' devices (' + count + ' total)';
+	return 'Показать все ' + (isOffline ? 'устройства не в сети' : 'устройства в сети') + ' (всего: ' + count + ')';
+}
+
 function formatUptime(v) {
 	if (v == null)
 		return '—';
@@ -1383,7 +1426,7 @@ function mount(root, api) {
 		// Status banner
 		var statusDot = el('span', 'mf-pulse-dot');
 		var statusWanText = el('strong', '', '网络检测中');
-		var statusDevText = el('span', '', '0 台已发现设备');
+		var statusDevText = el('span', '', formatDeviceCount(0, 'online'));
 		var statusUptimeText = el('span', '', '已运行 —');
 		var statusEl = add(el('div', 'mf-status'), [
 			add(el('span', 'mf-status-item'), [statusDot, statusWanText]),
@@ -2020,7 +2063,7 @@ function mount(root, api) {
 			ui.toggleMoreBtn.style.display = '';
 			setText(
 				ui.toggleMoreBtn,
-				showAllDevices ? '收起列表' : ('展开全部' + (isOfflineTab ? '离线' : '在线') + '客户端（共 ' + list.length + ' 台）')
+				showAllDevices ? (getDashboardLanguage() === 'en' ? 'Show less' : 'Свернуть список') : formatShowAllDevices(list.length, isOfflineTab)
 			);
 		} else {
 			ui.toggleMoreBtn.style.display = 'none';
@@ -2131,7 +2174,7 @@ function mount(root, api) {
 				ssidLine,
 				el('span', 'mf-note', subParts.join(' · ') || r.band)
 			]);
-			var cnt = el('span', 'mf-wifi-cnt', (r.clients || 0) + ' 台');
+			var cnt = el('span', 'mf-wifi-cnt', formatDeviceCount(r.clients || 0, 'client'));
 			return add(el('div', 'mf-wifi-row'), [badge, mid, cnt]);
 		});
 		ui.wifiListEl.replaceChildren.apply(ui.wifiListEl, rows);
@@ -2237,7 +2280,7 @@ function mount(root, api) {
 		setText(ui.statusWanText, statusWanText);
 		setText(ui.wanIpLabel, isMultiWan ? 'WAN IPv4' : uplink.ipLabel);
 		setText(ui.natTitleEl, isMultiWan ? 'NAT 类型' : uplink.natTitle);
-		setText(ui.statusDevText, (s.clients || []).length + ' 台在线客户端');
+		setText(ui.statusDevText, formatDeviceCount((s.clients || []).length, 'online'));
 		setText(ui.statusUptimeText, '已运行 ' + formatUptime(s.uptime));
 
 		if (errorText) {
