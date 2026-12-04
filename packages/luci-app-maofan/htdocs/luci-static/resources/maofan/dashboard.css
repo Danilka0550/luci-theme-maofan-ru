@@ -3622,3 +3622,29 @@ html[data-darkmode="true"] .mf-dot.is-down {
 		font-size: 11.5px;
 	}
 }
+
+
+/* v1.1.3: Russian labels need more room than the original Chinese labels. */
+.mf-hw-metric-grid {
+	grid-template-columns: minmax(82px, 92px) 36px minmax(64px, 1fr) 114px;
+}
+
+.mf-hw-card.is-temp-stack .mf-hw-metric-grid {
+	grid-template-columns: minmax(82px, 92px) 48px minmax(64px, 1fr) 114px;
+}
+
+.mf-hw-temp-grid {
+	grid-template-columns: minmax(82px, 92px) minmax(0, 1fr);
+}
+
+@media (max-width: 520px) {
+	.mf-hw-metric-grid {
+		grid-template-columns: minmax(78px, 84px) 34px minmax(42px, 1fr) 98px;
+	}
+	.mf-hw-card.is-temp-stack .mf-hw-metric-grid {
+		grid-template-columns: minmax(78px, 84px) 46px minmax(42px, 1fr) 98px;
+	}
+	.mf-hw-temp-grid {
+		grid-template-columns: minmax(78px, 84px) minmax(0, 1fr);
+	}
+}
