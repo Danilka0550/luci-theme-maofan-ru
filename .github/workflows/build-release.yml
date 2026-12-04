@@ -72,7 +72,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/openwrt-sdk"
           tar --zstd -xf "$RUNNER_TEMP/openwrt-sdk.tar.zst" -C "$RUNNER_TEMP/openwrt-sdk"
           SDK_DIR="$(find "$RUNNER_TEMP/openwrt-sdk" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
-          scripts/build-apk-sdk.sh "$SDK_DIR"
+          bash scripts/build-apk-sdk.sh "$SDK_DIR"
           cp dist-apk/*.apk dist-apk/SHA256SUMS.txt dist-apk/BUILD-INFO.txt release-assets/
           cp dist-apk/*.zip release-assets/
 
