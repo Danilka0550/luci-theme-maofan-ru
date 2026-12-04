@@ -201,39 +201,21 @@ if [ -n "$avail_kb" ] && [ "$avail_kb" -lt 300 ] 2>/dev/null; then
 	die "Недостаточно свободного места на роутере (около ${avail_kb} КБ; требуется не менее 300 КБ)"
 fi
 
-detect_latest_version() {
-	raw=""
-	if [ -n "$META_URL" ]; then
-		raw="$(fetch_text "$META_URL" 5 || true)"
-	fi
-	ver="$(printf '%s' "$raw" | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"v\{0,1\}\([0-9][0-9.]*\)".*/\1/p' | head -n 1)"
-	if [ -n "$ver" ]; then printf '%s\n' "$ver"; return 0; fi
-	raw="$(fetch_text "$API_URL" 6 || true)"
-	ver="$(printf '%s' "$raw" | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"v\{0,1\}\([0-9][0-9.]*\)".*/\1/p' | head -n 1)"
-	if [ -n "$ver" ]; then printf '%s\n' "$ver"; return 0; fi
-	printf '%s\n' "$DEFAULT_VER"
+detect_latest_tag() {
+	raw="$(fetch_text "$API_URL" 8 || true)"
+	tag="$(printf '%s' "$raw" | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
+	[ -n "$tag" ] && printf '%s\n' "$tag" || printf 'v1.1.1\n'
 }
 
 if [ -n "${MAOFAN_RELEASE_TAG:-}" ]; then
-	TAG_VER="v$(printf '%s' "$MAOFAN_RELEASE_TAG" | sed 's/^[vV]//')"
-	PKG_VER="${MAOFAN_PACKAGE_VERSION:-${DEFAULT_VER}-${DEFAULT_REL}}"
+	TAG_VER="$(printf '%s' "$MAOFAN_RELEASE_TAG" | sed 's/^[vV]/v/')"
 else
-	if [ -n "$REQ_VER" ]; then
-		VERSION="$(printf '%s' "$REQ_VER" | sed 's/^[vV]//')"
-	else
-		log "Проверка последней версии..."
-		VERSION="$(detect_latest_version)"
-	fi
-	case "$VERSION" in
-		*-r*)
-			PKG_VER="$VERSION"
-			TAG_VER="v$(printf '%s' "$VERSION" | sed 's/-r[0-9]*$//')"
-			;;
-		*)
-			PKG_VER="${VERSION}-${DEFAULT_REL}"
-			TAG_VER="v${VERSION}"
-			;;
-	esac
+	log "Проверка последнего релиза..."
+	TAG_VER="$(detect_latest_tag)"
+fi
+PKG_VER="${MAOFAN_PACKAGE_VERSION:-${DEFAULT_VER}-${DEFAULT_REL}}"
+if [ -n "$REQ_VER" ]; then
+	PKG_VER="$(printf '%s' "$REQ_VER" | sed 's/^[vV]//')"
 fi
 
 log "Подготовка к установке MaoFan ${PKG_VER} (релиз ${TAG_VER}, менеджер пакетов: ${PKG_MGR}, загрузчик: ${FETCH_TOOL})"
