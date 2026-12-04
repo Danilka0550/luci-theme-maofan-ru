@@ -1,0 +1,103 @@
+name: Build MaoFan RU-EN packages (IPK and OpenWrt 25.12 APK)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to upload assets to (optional, e.g. v1.0.0)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Zig 0.13.0 (musl cross-compiler)
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.13.0
+
+      - name: Run unit tests & lint
+        run: |
+          sh -n install.sh
+          node --check packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js
+          node --check packages/luci-theme-maofan/htdocs/luci-static/maofan/theme.js
+          node --check packages/luci-theme-maofan/htdocs/luci-static/maofan/i18n.js
+          sh -n scripts/build-apk-sdk.sh
+          python3 scripts/check-js.py
+          node --test tests/core.test.mjs
+
+      - name: Build static musl maofan-stun for all OpenWrt architectures
+        run: |
+          mkdir -p release-assets
+          CFLAGS="-Os -s -static -Wall -Wextra -Werror -ffunction-sections -fdata-sections -Wl,--gc-sections"
+          SRC="packages/maofan-stun/src/maofan-stun.c"
+
+          zig cc -target aarch64-linux-musl   $CFLAGS "$SRC" -o release-assets/maofan-stun-linux-arm64
+          zig cc -target x86_64-linux-musl    $CFLAGS "$SRC" -o release-assets/maofan-stun-linux-amd64
+          zig cc -target x86-linux-musl       $CFLAGS "$SRC" -o release-assets/maofan-stun-linux-386
+          zig cc -target arm-linux-musleabi   $CFLAGS "$SRC" -o release-assets/maofan-stun-linux-armv7
+          zig cc -target mipsel-linux-musl    -msoft-float $CFLAGS "$SRC" -o release-assets/maofan-stun-linux-mipsel
+          zig cc -target mips-linux-musl      -msoft-float $CFLAGS "$SRC" -o release-assets/maofan-stun-linux-mips
+          zig cc -target riscv64-linux-musl   $CFLAGS "$SRC" -o release-assets/maofan-stun-linux-riscv64
+
+          chmod +x release-assets/maofan-stun-linux-*
+          ./release-assets/maofan-stun-linux-amd64 -V
+          file release-assets/maofan-stun-linux-*
+          ls -lh release-assets/maofan-stun-linux-*
+
+      - name: Build legacy OpenWrt .ipk packages
+        run: |
+          python3 scripts/build-ipk.py
+          python3 tests/check_packages.py
+          cp dist/*_all.ipk release-assets/
+
+      - name: Download and verify OpenWrt 25.12.6 mediatek/filogic SDK
+        run: |
+          SDK_URL="https://downloads.openwrt.org/releases/25.12.6/targets/mediatek/filogic/openwrt-sdk-25.12.6-mediatek-filogic_gcc-14.3.0_musl.Linux-x86_64.tar.zst"
+          SDK_SHA="1c04ac47bdfc361d6aab299eb520d570e368013dedcb8d29cf39dc7168ae642e"
+          sudo apt-get update
+          sudo apt-get install -y zstd build-essential libncurses-dev gawk gettext unzip file
+          curl -fL --retry 3 "$SDK_URL" -o "$RUNNER_TEMP/openwrt-sdk.tar.zst"
+          echo "$SDK_SHA  $RUNNER_TEMP/openwrt-sdk.tar.zst" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/openwrt-sdk"
+          tar --zstd -xf "$RUNNER_TEMP/openwrt-sdk.tar.zst" -C "$RUNNER_TEMP/openwrt-sdk"
+          SDK_DIR="$(find "$RUNNER_TEMP/openwrt-sdk" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          scripts/build-apk-sdk.sh "$SDK_DIR"
+          cp dist-apk/*.apk dist-apk/SHA256SUMS.txt dist-apk/BUILD-INFO.txt release-assets/
+          cp dist-apk/*.zip release-assets/
+
+      - name: Generate SHA256SUMS.txt for all release assets
+        run: |
+          (cd release-assets && sha256sum *.ipk *.apk maofan-stun-linux-* *.zip > SHA256SUMS.txt)
+          cat release-assets/SHA256SUMS.txt
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: maofan-release-assets
+          path: release-assets/*
+
+      - name: Upload assets to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* --title "$TAG" --generate-notes
+          fi

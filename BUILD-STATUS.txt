@@ -1,0 +1,14 @@
+MaoFan RU/EN build status
+
+Source: MaoFan 1.1.0 + RU/EN DOM dictionary localization
+Target device: Cudy TR3000 256MB v1
+Target: OpenWrt 25.12.6 / mediatek-filogic
+APK architecture: all for maofan-data/luci-app-maofan/luci-theme-maofan;
+aarch64_cortex-a53 for maofan-stun.
+
+This archive contains source and a verified build recipe, not ready-to-install APK binaries.
+The local execution environment could not download the 246 MB official OpenWrt SDK.
+The GitHub Actions workflow downloads the exact SDK, verifies its SHA256, builds the APKs,
+and publishes them as release assets when the v1.1.0 tag is pushed.
+
+Do not install the IPK packages on OpenWrt 25.12.6. Use only the APK artifacts built by the SDK workflow.
